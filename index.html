@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAZN | Usyk Rico PPV Social Story Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#05070b;
+      --panel:#0d1117;
+      --panel-2:#121826;
+      --panel-3:#171f2e;
+      --border:#232c3d;
+      --text:#f3f6fb;
+      --muted:#9aa8bc;
+      --soft:#7f8da3;
+      --accent:#f9d423;
+      --accent-2:#00c2ff;
+      --accent-3:#7c5cff;
+      --green:#19c37d;
+      --red:#ff5d73;
+      --orange:#ff9f43;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(180deg,#05070b 0%,#0a0f16 100%);color:var(--text);font-family:Inter,Arial,sans-serif}
+    .container{max-width:1480px;margin:0 auto;padding:24px}
+    .topbar{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px
+    }
+    .brand{
+      display:flex;gap:16px;align-items:flex-start
+    }
+    .brand-mark{
+      width:54px;height:54px;border-radius:14px;
+      background:linear-gradient(135deg,var(--accent) 0%,#ffb703 100%);
+      color:#111;display:flex;align-items:center;justify-content:center;
+      font-weight:900;font-size:18px;box-shadow:var(--shadow)
+    }
+    .title h1{margin:0 0 8px 0;font-size:30px;line-height:1.05}
+    .title p{margin:0;color:var(--muted);max-width:920px;line-height:1.5}
+    .meta{
+      display:flex;gap:10px;flex-wrap:wrap
+    }
+    .chip{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      padding:8px 12px;border-radius:999px;font-size:12px
+    }
+
+    .tabs{
+      display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px
+    }
+    .tab-btn{
+      border:1px solid var(--border);
+      background:linear-gradient(180deg,#0d1117 0%,#111827 100%);
+      color:var(--muted);
+      padding:10px 16px;border-radius:999px;cursor:pointer;
+      transition:.2s ease;font-weight:600
+    }
+    .tab-btn.active{
+      color:#111;background:linear-gradient(135deg,var(--accent) 0%,#ffb703 100%);
+      border-color:transparent
+    }
+
+    .tab-panel{display:none}
+    .tab-panel.active{display:block}
+
+    .grid{display:grid;gap:16px}
+    .grid.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid.sidebar{grid-template-columns:2fr 1fr}
+
+    .card{
+      background:linear-gradient(180deg,var(--panel) 0%,var(--panel-2) 100%);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:18px;
+      box-shadow:var(--shadow)
+    }
+
+    .hero{
+      background:
+        radial-gradient(circle at top right, rgba(249,212,35,.12), transparent 30%),
+        radial-gradient(circle at left bottom, rgba(0,194,255,.10), transparent 28%),
+        linear-gradient(180deg,#0d1117 0%,#121826 100%);
+      border:1px solid var(--border);
+      border-radius:22px;
+      padding:22px;
+      margin-bottom:18px;
+      box-shadow:var(--shadow)
+    }
+
+    .hero h2{margin:0 0 10px 0;font-size:24px}
+    .hero p{margin:0;color:var(--muted);line-height:1.6;max-width:1100px}
+
+    .section-title{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+      margin:0 0 12px 0
+    }
+    .section-title h3{margin:0;font-size:18px}
+    .section-title .sub{color:var(--muted);font-size:13px}
+
+    .kpi-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+    .kpi-value{font-size:30px;font-weight:800;margin-bottom:6px}
+    .kpi-sub{font-size:13px;color:var(--muted);line-height:1.4}
+
+    .story{
+      border-left:3px solid var(--accent);
+      padding-left:12px;
+      color:var(--text);
+      line-height:1.55;
+      font-size:14px
+    }
+
+    .annotation{
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:12px;
+      background:rgba(249,212,35,.08);
+      border:1px solid rgba(249,212,35,.18);
+      color:#f6e7a1;
+      font-size:13px;
+      line-height:1.5
+    }
+
+    .annotation.blue{
+      background:rgba(0,194,255,.08);
+      border-color:rgba(0,194,255,.18);
+      color:#9fe7ff
+    }
+
+    .annotation.purple{
+      background:rgba(124,92,255,.08);
+      border-color:rgba(124,92,255,.18);
+      color:#c9bcff
+    }
+
+    .chart-wrap{position:relative;height:360px}
+    .chart-wrap.small{height:290px}
+    .chart-wrap.tall{height:420px}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--border);text-align:left;font-size:14px}
+    th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+    tr:hover td{background:rgba(255,255,255,.02)}
+
+    .pill{
+      display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700
+    }
+    .pill.gold{background:rgba(249,212,35,.12);color:#f6d84f}
+    .pill.blue{background:rgba(0,194,255,.12);color:#7fe4ff}
+    .pill.green{background:rgba(25,195,125,.12);color:#7ee6b5}
+    .pill.orange{background:rgba(255,159,67,.12);color:#ffc285}
+    .pill.purple{background:rgba(124,92,255,.12);color:#c9bcff}
+
+    .search{
+      width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);
+      background:#0a0f16;color:var(--text);outline:none;margin-bottom:12px
+    }
+
+    .list{
+      display:grid;gap:10px
+    }
+    .list-item{
+      padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--border)
+    }
+    .list-item strong{display:block;margin-bottom:4px}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .footer{margin-top:24px;color:var(--muted);font-size:12px;line-height:1.5}
+
+    @media (max-width:1200px){
+      .grid.kpis,.grid.two,.grid.three,.grid.sidebar{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">DAZN</div>
+        <div class="title">
+          <h1>Usyk Rico PPV — Social Story Dashboard</h1>
+          <p>
+            Executive view of <strong>organic social performance</strong>, <strong>social listening momentum</strong>,
+            and a <strong>search/news editorial framework</strong> for fight-week storytelling and demand capture.
+          </p>
+        </div>
+      </div>
+      <div class="meta">
+        <div class="chip">Single-file HTML</div>
+        <div class="chip">DAZN-ready dark theme</div>
+        <div class="chip">Tabs + annotations</div>
+        <div class="chip">Source: supplied XLSX extract</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="organic">Organic Social</button>
+      <button class="tab-btn" data-tab="listening">Social Listening</button>
+      <button class="tab-btn" data-tab="searchnews">Search / News</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <section class="tab-panel active" id="overview">
+      <div class="hero">
+        <h2>Storyline</h2>
+        <p id="overviewStory"></p>
+      </div>
+
+      <div class="grid kpis" id="overviewKpis"></div>
+
+      <div class="grid sidebar" style="margin-top:16px;">
+        <div class="card">
+          <div class="section-title">
+            <h3>Event Positioning — Organic Engagements</h3>
+            <div class="sub">Latest valid cumulative view by event</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="overviewBar"></canvas>
+          </div>
+          <div class="annotation">
+            <strong>Readout:</strong> This view shows where <strong>#UsykRico</strong> sits against the wider event set in the supplied file.
+            Because Usyk Rico cumulative organic data is missing for the final three days, its latest valid comparison point is earlier than some peers.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Executive Notes</h3>
+            <div class="sub">What matters most</div>
+          </div>
+          <div class="list" id="execNotes"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;">
+        <div class="section-title">
+          <h3>Event Comparison Table</h3>
+          <div class="sub">Latest valid cumulative organic snapshot</div>
+        </div>
+        <input class="search" id="tableSearch" placeholder="Filter events..." />
+        <div style="overflow:auto;">
+          <table id="eventTable">
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Latest Valid Day</th>
+                <th>Posts</th>
+                <th>Engagements</th>
+                <th>Engagement / Post</th>
+                <th>Read</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORGANIC -->
+    <section class="tab-panel" id="organic">
+      <div class="hero">
+        <h2>Organic Social Narrative</h2>
+        <p>
+          Organic social should be read as a <strong>momentum engine</strong>: volume builds awareness, but engagement efficiency shows whether the creative,
+          talent, and editorial framing are actually landing. In this dataset, <strong>#UsykRico</strong> starts from a high base and accelerates meaningfully into the final week,
+          while <strong>#WardleyDubois</strong> shows a steadier late ramp with lower total engagement scale.
+        </p>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="section-title">
+            <h3>Cumulative Posts Trajectory</h3>
+            <div class="sub">Selected events</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="postsChart"></canvas>
+          </div>
+          <div class="annotation blue">
+            <strong>Annotation:</strong> Usyk Rico reaches strong post volume early, suggesting the campaign entered the market with meaningful organic support already in place.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Cumulative Engagements Trajectory</h3>
+            <div class="sub">Selected events</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="engagementsChart"></canvas>
+          </div>
+          <div class="annotation">
+            <strong>Annotation:</strong> The gap between post growth and engagement growth is the key signal. Where engagement steepens faster than posting volume,
+            content quality and audience interest are compounding.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid three" style="margin-top:16px;">
+        <div class="card">
+          <div class="section-title">
+            <h3>Usyk Rico vs Wardley Dubois — Posts</h3>
+            <div class="sub">Head-to-head</div>
+          </div>
+          <div class="chart-wrap small">
+            <canvas id="focusPostsChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Usyk Rico vs Wardley Dubois — Engagements</h3>
+            <div class="sub">Head-to-head</div>
+          </div>
+          <div class="chart-wrap small">
+            <canvas id="focusEngChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Engagement Efficiency</h3>
+            <div class="sub">Engagements per post</div>
+          </div>
+          <div class="chart-wrap small">
+            <canvas id="efficiencyChart"></canvas>
+          </div>
+          <div class="annotation purple">
+            <strong>Why this matters:</strong> Efficiency is the best proxy here for whether the organic plan is driving resonance, not just output.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid two" style="margin-top:16px;">
+        <div class="card">
+          <div class="section-title">
+            <h3>Organic Social Plan Implications</h3>
+            <div class="sub">Recommended editorial read</div>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <strong>1. Protect premium creative for the final week</strong>
+              <span class="muted small">The steepest engagement gains happen late, so hero assets, fighter-led clips, and high-authority editorial should cluster into the final 7 days.</span>
+            </div>
+            <div class="list-item">
+              <strong>2. Use volume tactically, not uniformly</strong>
+              <span class="muted small">Posting more matters less than posting the right assets at the right moments. Efficiency should guide the mix.</span>
+            </div>
+            <div class="list-item">
+              <strong>3. Bridge social to search intent</strong>
+              <span class="muted small">When social conversation spikes, search demand usually follows. Social copy and metadata should align around the same fight-week queries.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Data Caveat</h3>
+            <div class="sub">Important for readout accuracy</div>
+          </div>
+          <div class="story">
+            The supplied cumulative organic dataset for <strong>#UsykRico</strong> is missing values for days <strong>-3, -2, and -1</strong>.
+            That means the dashboard can confidently show the campaign’s build through <strong>-4</strong>, but not the final pre-event close.
+            Any leadership readout should explicitly note that the event likely finished higher than the latest visible cumulative point.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTENING -->
+    <section class="tab-panel" id="listening">
+      <div class="hero">
+        <h2>Social Listening Narrative</h2>
+        <p>
+          Listening data is the clearest signal of <strong>conversation heat</strong>. Here, <strong>#UsykRico</strong> shows a major mid-to-late campaign spike,
+          while <strong>#WardleyDubois</strong> builds more linearly and peaks on event eve. This suggests Usyk Rico had stronger burst moments,
+          whereas Wardley Dubois benefited from a cleaner late-stage crescendo.
+        </p>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="section-title">
+            <h3>Daily Listening Volume</h3>
+            <div class="sub">Hashtag mentions by day</div>
+          </div>
+          <div class="chart-wrap tall">
+            <canvas id="listeningChart"></canvas>
+          </div>
+          <div class="annotation blue">
+            <strong>Annotation:</strong> The sharp Usyk Rico spike around <strong>-14</strong> is the standout listening moment in the supplied series.
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Listening Summary</h3>
+            <div class="sub">Volume, peaks, and interpretation</div>
+          </div>
+          <div id="listeningSummary"></div>
+        </div>
+      </div>
+
+      <div class="grid two" style="margin-top:16px;">
+        <div class="card">
+          <div class="section-title">
+            <h3>What the Listening Curve Suggests</h3>
+            <div class="sub">Campaign interpretation</div>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <strong>Usyk Rico appears event-led and burst-driven</strong>
+              <span class="muted small">Large spikes imply specific content, announcements, or media moments drove outsized conversation.</span>
+            </div>
+            <div class="list-item">
+              <strong>Wardley Dubois looks more consistent into the close</strong>
+              <span class="muted small">The late ramp suggests a cleaner conversion window for final-week awareness and intent capture.</span>
+            </div>
+            <div class="list-item">
+              <strong>Missing final Usyk Rico listening days matter</strong>
+              <span class="muted small">Without -3 to -1, the true event-eve peak may be understated.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Operational Use</h3>
+            <div class="sub">How to act on listening</div>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <strong>Trigger reactive publishing</strong>
+              <span class="muted small">When listening breaks above baseline, deploy short-turn clips, quote cards, and fighter soundbites.</span>
+            </div>
+            <div class="list-item">
+              <strong>Align paid boosts to organic heat</strong>
+              <span class="muted small">Use listening spikes as a signal for amplification windows rather than fixed spend pacing.</span>
+            </div>
+            <div class="list-item">
+              <strong>Feed search/news teams</strong>
+              <span class="muted small">Conversation spikes should inform headline testing, SEO updates, and homepage/editorial prioritisation.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH / NEWS -->
+    <section class="tab-panel" id="searchnews">
+      <div class="hero">
+        <h2>Search / News Storytelling Framework</h2>
+        <p>
+          The uploaded file does not include search or news metrics, so this tab is designed as a <strong>DAZN-ready operating framework</strong>.
+          The goal is to connect social momentum to <strong>discoverability</strong>, <strong>editorial coverage</strong>, and <strong>consumer intent</strong>.
+        </p>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <div class="section-title">
+            <h3>Recommended Search / News KPIs</h3>
+            <div class="sub">What to track daily</div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>KPI</th>
+                <th>Why it matters</th>
+                <th>Priority</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Search Interest Index</td><td>Best proxy for rising consumer intent</td><td><span class="pill gold">High</span></td></tr>
+              <tr><td>Top Queries</td><td>Informs SEO titles, metadata, and paid search alignment</td><td><span class="pill gold">High</span></td></tr>
+              <tr><td>News Article Volume</td><td>Measures editorial momentum and media pickup</td><td><span class="pill blue">High</span></td></tr>
+              <tr><td>Unique Publishers</td><td>Shows breadth of coverage, not just repetition</td><td><span class="pill blue">Medium</span></td></tr>
+              <tr><td>Headline Sentiment</td><td>Flags reputational risk or positive narrative tailwinds</td><td><span class="pill orange">Medium</span></td></tr>
+              <tr><td>Share of Search</td><td>Benchmarks against competing fights/events</td><td><span class="pill purple">Medium</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Search / News Narrative to Build</h3>
+            <div class="sub">Editorial lens</div>
+          </div>
+          <div class="list">
+            <div class="list-item">
+              <strong>Awareness phase (-30 to -15)</strong>
+              <span class="muted small">Own broad discovery terms: fight announcement, date, card, venue, how to watch.</span>
+            </div>
+            <div class="list-item">
+              <strong>Debate phase (-14 to -5)</strong>
+              <span class="muted small">Lean into matchup analysis, fighter narratives, training clips, and expert opinion.</span>
+            </div>
+            <div class="list-item">
+              <strong>Conversion phase (-4 to 0)</strong>
+              <span class="muted small">Prioritise PPV intent queries, start time, undercard, weigh-in, press conference, and live updates.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid three" style="margin-top:16px;">
+        <div class="card">
+          <div class="section-title">
+            <h3>Suggested Query Clusters</h3>
+            <div class="sub">SEO + editorial alignment</div>
+          </div>
+          <div class="list">
+            <div class="list-item"><strong>Core intent</strong><span class="muted small">usyk rico, usyk rico ppv, usyk rico date, usyk rico live</span></div>
+            <div class="list-item"><strong>Utility</strong><span class="muted small">how to watch, start time, undercard, weigh in, results</span></div>
+            <div class="list-item"><strong>Narrative</strong><span class="muted small">prediction, odds, press conference, face off, training camp</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Editorial Triggers</h3>
+            <div class="sub">When to update coverage</div>
+          </div>
+          <div class="list">
+            <div class="list-item"><strong>Listening spike</strong><span class="muted small">Refresh headlines and homepage modules when conversation breaks above baseline.</span></div>
+            <div class="list-item"><strong>Press event</strong><span class="muted small">Publish recap + clips + SEO refresh within the same cycle.</span></div>
+            <div class="list-item"><strong>Fight-week controversy or quote</strong><span class="muted small">Deploy reactive article, social cutdown, and metadata update together.</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <h3>Dashboard Integration Recommendation</h3>
+            <div class="sub">Next data step</div>
+          </div>
+          <div class="story">
+            To complete this tab, add a daily feed with:
+            <strong>search interest</strong>, <strong>top queries</strong>, <strong>news article count</strong>,
+            <strong>unique publishers</strong>, and <strong>headline sentiment</strong>.
+            Once available, this dashboard can show direct relationships between
+            <strong>social spikes</strong>, <strong>search demand</strong>, and <strong>editorial pickup</strong>.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      Source coverage in this file includes <strong>Social Listening</strong> and <strong>Cumulative Organic Social</strong>.
+      <strong>#UsykRico</strong> cumulative organic values are unavailable for days <strong>-3, -2, -1</strong>, and listening values are also unavailable for the final three days.
+      Search / News content in this dashboard is therefore presented as an operating framework rather than measured output.
+    </div>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Data
+    // -----------------------------
+    const socialListening = {
+      days: [-30,-29,-28,-27,-26,-25,-24,-23,-22,-21,-20,-19,-18,-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1],
+      series: {
+        "#UsykRico": [170,256,149,116,342,429,270,183,93,328,564,1763,720,370,477,378,3783,1385,675,744,533,585,519,907,1084,1751,2464,null,null,null],
+        "#WardleyDubois": [140,99,109,172,152,108,122,112,76,65,114,178,174,99,104,139,211,171,292,347,326,515,302,218,293,820,1783,1921,2203,2428]
+      }
+    };
+
+    const cumulativeOrganic = [
+      {"day":-30,"event":"#RingIV","posts":54,"engagements":220284},
+      {"day":-30,"event":"#UsykRico","posts":368,"engagements":3704734},
+      {"day":-30,"event":"#WardleyDubois","posts":172,"engagements":754904},
+      {"day":-30,"event":"#ChisoraWilder","posts":104,"engagements":341934},
+      {"day":-30,"event":"#EubankBenn2","posts":293,"engagements":2008208},
+      {"day":-30,"event":"#TheRingHighStakes","posts":101,"engagements":814251},
+      {"day":-30,"event":"#Ring6","posts":131,"engagements":1362372},
+      {"day":-30,"event":"#RingV","posts":34,"engagements":132311},
+
+      {"day":-29,"event":"#EubankBenn2","posts":296,"engagements":2020586},
+      {"day":-29,"event":"#TheRingHighStakes","posts":107,"engagements":822947},
+      {"day":-29,"event":"#UsykRico","posts":375,"engagements":3715809},
+      {"day":-29,"event":"#WardleyDubois","posts":183,"engagements":775496},
+      {"day":-29,"event":"#ChisoraWilder","posts":104,"engagements":341934},
+      {"day":-29,"event":"#Ring6","posts":139,"engagements":1395391},
+      {"day":-29,"event":"#RingV","posts":34,"engagements":132311},
+      {"day":-29,"event":"#RingIV","posts":54,"engagements":220284},
+
+      {"day":-28,"event":"#EubankBenn2","posts":300,"engagements":2034609},
+      {"day":-28,"event":"#RingIV","posts":54,"engagements":220284},
+      {"day":-28,"event":"#RingV","posts":34,"engagements":132311},
+      {"day":-28,"event":"#ChisoraWilder","posts":110,"engagements":349517},
+      {"day":-28,"event":"#UsykRico","posts":380,"engagements":3765427},
+      {"day":-28,"event":"#WardleyDubois","posts":188,"engagements":791996},
+      {"day":-28,"event":"#Ring6","posts":139,"engagements":1395391},
+      {"day":-28,"event":"#TheRingHighStakes","posts":116,"engagements":886772},
+
+      {"day":-27,"event":"#ChisoraWilder","posts":115,"engagements":362833},
+      {"day":-27,"event":"#EubankBenn2","posts":300,"engagements":2034609},
+      {"day":-27,"event":"#UsykRico","posts":386,"engagements":3797565},
+      {"day":-27,"event":"#WardleyDubois","posts":193,"engagements":812751},
+      {"day":-27,"event":"#Ring6","posts":148,"engagements":1421147},
+      {"day":-27,"event":"#TheRingHighStakes","posts":117,"engagements":900165},
+      {"day":-27,"event":"#RingV","posts":34,"engagements":132311},
+      {"day":-27,"event":"#RingIV","posts":54,"engagements":220284},
+
+      {"day":-26,"event":"#RingV","posts":34,"engagements":132311},
+      {"day":-26,"event":"#Ring6","posts":152,"engagements":1456238},
+      {"day":-26,"event":"#RingIV","posts":54,"engagements":220284},
+      {"day":-26,"event":"#EubankBenn2","posts":300,"engagements":2034609},
+      {"day":-26,"event":"#ChisoraWilder","posts":115,"engagements":362833},
+      {"day":-26,"event":"#UsykRico","posts":386,"engagements":3797565},
+      {"day":-26,"event":"#WardleyDubois","posts":202,"engagements":835779},
+      {"day":-26,"event":"#TheRingHighStakes","posts":119,"engagements":931515},
+
+      {"day":-25,"event":"#Ring6","posts":170,"engagements":1770671},
+      {"day":-25,"event":"#TheRingHighStakes","posts":128,"engagements":1125381},
+      {"day":-25,"event":"#WardleyDubois","posts":209,"engagements":859481},
+      {"day":-25,"event":"#EubankBenn2","posts":300,"engagements":2034609},
+      {"day":-25,"event":"#UsykRico","posts":388,"engagements":3804269},
+      {"day":-25,"event":"#ChisoraWilder","posts":124,"engagements":372347},
+      {"day":-25,"event":"#RingIV","posts":54,"engagements":220284},
+      {"day":-25,"event":"#RingV","posts":34,"engagements":132311},
+
+      {"day":-24,"event":"#EubankBenn2","posts":300,"engagements":2034609},
+      {"day":-24,"event":"#Ring6","posts":179,"engagements":1779936},
+      {"day":-24,"event":"#TheRingHighStakes","posts":128,"engagements":1125381},
+      {"day":-24,"event":"#UsykRico","posts":388,"engagements":3804269},
+      {"day":-24,"event":"#ChisoraWilder","posts":144,"engagements":503706},
+      {"day":-24,"event":"#RingIV","posts":64,"engagements":239018},
+      {"day":-24,"event":"#WardleyDubois","posts":209,"engagements":859481},
+      {"day":-24,"event":"#RingV","posts":34,"engagements":132311},
+
+      {"day":-23,"event":"#ChisoraWilder","posts":158,"engagements":528644},
+      {"day":-23,"event":"#Ring6","posts":194,"engagements":1821872},
+      {"day":-23,"event":"#RingIV","posts":89,"engagements":309053},
+      {"day":-23,"event":"#WardleyDubois","posts":209,"engagements":859481},
+      {"day":-23,"event":"#EubankBenn2","posts":301,"engagements":2035967},
+      {"day":-23,"event":"#RingV","posts":37,"engagements":147715},
+      {"day":-23,"event":"#TheRingHighStakes","posts":128,"engagements":1125381},
+      {"day":-23,"event":"#UsykRico","posts":390,"engagements":3813076},
+
+      {"day":-22,"event":"#EubankBenn2","posts":301,"engagements":2035967},
+      {"day":-22,"event":"#RingV","posts":53,"engagements":238864},
+      {"day":-22,"event":"#Ring6","posts":198,"engagements":1828978},
+      {"day":-22,"event":"#RingIV","posts":89,"engagements":309053},
+      {"day":-22,"event":"#TheRingHighStakes","posts":132,"engagements":1163555},
+      {"day":-22,"event":"#WardleyDubois","posts":209,"engagements":859481},
+      {"day":-22,"event":"#UsykRico","posts":395,"engagements":3838954},
+      {"day":-22,"event":"#ChisoraWilder","posts":169,"engagements":546322},
+
+      {"day":-21,"event":"#ChisoraWilder","posts":186,"engagements":597652},
+      {"day":-21,"event":"#TheRingHighStakes","posts":132,"engagements":1163555},
+      {"day":-21,"event":"#RingV","posts":57,"engagements":245502},
+      {"day":-21,"event":"#Ring6","posts":214,"engagements":1877187},
+      {"day":-21,"event":"#RingIV","posts":94,"engagements":320445},
+      {"day":-21,"event":"#UsykRico","posts":399,"engagements":3846355},
+      {"day":-21,"event":"#WardleyDubois","posts":213,"engagements":881913},
+      {"day":-21,"event":"#EubankBenn2","posts":302,"engagements":2077789},
+
+      {"day":-20,"event":"#Ring6","posts":232,"engagements":1970533},
+      {"day":-20,"event":"#RingV","posts":65,"engagements":274044},
+      {"day":-20,"event":"#TheRingHighStakes","posts":132,"engagements":1163555},
+      {"day":-20,"event":"#RingIV","posts":100,"engagements":322009},
+      {"day":-20,"event":"#UsykRico","posts":400,"engagements":3855629},
+      {"day":-20,"event":"#ChisoraWilder","posts":204,"engagements":663456},
+      {"day":-20,"event":"#WardleyDubois","posts":225,"engagements":910204},
+      {"day":-20,"event":"#EubankBenn2","posts":313,"engagements":2126320},
+
+      {"day":-19,"event":"#WardleyDubois","posts":237,"engagements":936102},
+      {"day":-19,"event":"#EubankBenn2","posts":317,"engagements":2133307},
+      {"day":-19,"event":"#ChisoraWilder","posts":212,"engagements":692174},
+      {"day":-19,"event":"#RingIV","posts":108,"engagements":331939},
+      {"day":-19,"event":"#UsykRico","posts":404,"engagements":3939405},
+      {"day":-19,"event":"#TheRingHighStakes","posts":139,"engagements":1235807},
+      {"day":-19,"event":"#RingV","posts":79,"engagements":311407},
+      {"day":-19,"event":"#Ring6","posts":247,"engagements":2100664},
+
+      {"day":-18,"event":"#WardleyDubois","posts":248,"engagements":958657},
+      {"day":-18,"event":"#EubankBenn2","posts":324,"engagements":2166315},
+      {"day":-18,"event":"#RingIV","posts":123,"engagements":451676},
+      {"day":-18,"event":"#UsykRico","posts":406,"engagements":3973076},
+      {"day":-18,"event":"#RingV","posts":89,"engagements":343406},
+      {"day":-18,"event":"#TheRingHighStakes","posts":149,"engagements":1285266},
+      {"day":-18,"event":"#Ring6","posts":260,"engagements":2164627},
+      {"day":-18,"event":"#ChisoraWilder","posts":228,"engagements":756431},
+
+      {"day":-17,"event":"#EubankBenn2","posts":342,"engagements":2250599},
+      {"day":-17,"event":"#ChisoraWilder","posts":229,"engagements":767338},
+      {"day":-17,"event":"#TheRingHighStakes","posts":152,"engagements":1301513},
+      {"day":-17,"event":"#RingV","posts":96,"engagements":356682},
+      {"day":-17,"event":"#UsykRico","posts":407,"engagements":3982405},
+      {"day":-17,"event":"#WardleyDubois","posts":259,"engagements":1040381},
+      {"day":-17,"event":"#RingIV","posts":137,"engagements":505651},
+      {"day":-17,"event":"#Ring6","posts":300,"engagements":2297336},
+
+      {"day":-16,"event":"#Ring6","posts":321,"engagements":2670824},
+      {"day":-16,"event":"#ChisoraWilder","posts":243,"engagements":783216},
+      {"day":-16,"event":"#EubankBenn2","posts":362,"engagements":2286193},
+      {"day":-16,"event":"#UsykRico","posts":407,"engagements":3982405},
+      {"day":-16,"event":"#TheRingHighStakes","posts":167,"engagements":1467352},
+      {"day":-16,"event":"#RingIV","posts":150,"engagements":632658},
+      {"day":-16,"event":"#WardleyDubois","posts":280,"engagements":1049030},
+      {"day":-16,"event":"#RingV","posts":106,"engagements":425546},
+
+      {"day":-15,"event":"#RingV","posts":115,"engagements":512543},
+      {"day":-15,"event":"#WardleyDubois","posts":302,"engagements":1109019},
+      {"day":-15,"event":"#EubankBenn2","posts":376,"engagements":2360008},
+      {"day":-15,"event":"#RingIV","posts":156,"engagements":661260},
+      {"day":-15,"event":"#TheRingHighStakes","posts":176,"engagements":1552900},
+      {"day":-15,"event":"#UsykRico","posts":408,"engagements":3986431},
+      {"day":-15,"event":"#ChisoraWilder","posts":247,"engagements":816449},
+      {"day":-15,"event":"#Ring6","posts":344,"engagements":2811696},
+
+      {"day":-14,"event":"#WardleyDubois","posts":315,"engagements":1167707},
+      {"day":-14,"event":"#EubankBenn2","posts":388,"engagements":2374003},
+      {"day":-14,"event":"#RingV","posts":119,"engagements":529279},
+      {"day":-14,"event":"#RingIV","posts":161,"engagements":678727},
+      {"day":-14,"event":"#Ring6","posts":356,"engagements":2837844},
+      {"day":-14,"event":"#TheRingHighStakes","posts":182,"engagements":1574227},
+      {"day":-14,"event":"#ChisoraWilder","posts":255,"engagements":841336},
+      {"day":-14,"event":"#UsykRico","posts":412,"engagements":3991740},
+
+      {"day":-13,"event":"#WardleyDubois","posts":324,"engagements":1189089},
+      {"day":-13,"event":"#RingV","posts":120,"engagements":532891},
+      {"day":-13,"event":"#EubankBenn2","posts":406,"engagements":2538110},
+      {"day":-13,"event":"#RingIV","posts":172,"engagements":693457},
+      {"day":-13,"event":"#Ring6","posts":385,"engagements":3821371},
+      {"day":-13,"event":"#ChisoraWilder","posts":263,"engagements":855774},
+      {"day":-13,"event":"#TheRingHighStakes","posts":201,"engagements":1674970},
+      {"day":-13,"event":"#UsykRico","posts":424,"engagements":4012496},
+
+      {"day":-12,"event":"#EubankBenn2","posts":431,"engagements":2804060},
+      {"day":-12,"event":"#UsykRico","posts":439,"engagements":4114966},
+      {"day":-12,"event":"#WardleyDubois","posts":336,"engagements":1216281},
+      {"day":-12,"event":"#RingV","posts":131,"engagements":553836},
+      {"day":-12,"event":"#Ring6","posts":423,"engagements":4099183},
+      {"day":-12,"event":"#RingIV","posts":184,"engagements":716491},
+      {"day":-12,"event":"#TheRingHighStakes","posts":220,"engagements":1771246},
+      {"day":-12,"event":"#ChisoraWilder","posts":282,"engagements":919188},
+
+      {"day":-11,"event":"#RingV","posts":144,"engagements":597617},
+      {"day":-11,"event":"#Ring6","posts":455,"engagements":4234858},
+      {"day":-11,"event":"#RingIV","posts":195,"engagements":768258},
+      {"day":-11,"event":"#WardleyDubois","posts":346,"engagements":1230500},
+      {"day":-11,"event":"#ChisoraWilder","posts":293,"engagements":990258},
+      {"day":-11,"event":"#TheRingHighStakes","posts":239,"engagements":2033859},
+      {"day":-11,"event":"#EubankBenn2","posts":451,"engagements":2873330},
+      {"day":-11,"event":"#UsykRico","posts":475,"engagements":4237608},
+
+      {"day":-10,"event":"#WardleyDubois","posts":370,"engagements":1426847},
+      {"day":-10,"event":"#EubankBenn2","posts":464,"engagements":2958106},
+      {"day":-10,"event":"#RingV","posts":157,"engagements":672526},
+      {"day":-10,"event":"#Ring6","posts":501,"engagements":4325243},
+      {"day":-10,"event":"#UsykRico","posts":498,"engagements":4298629},
+      {"day":-10,"event":"#TheRingHighStakes","posts":271,"engagements":2664452},
+      {"day":-10,"event":"#ChisoraWilder","posts":313,"engagements":1155254},
+      {"day":-10,"event":"#RingIV","posts":211,"engagements":790447},
+
+      {"day":-9,"event":"#EubankBenn2","posts":486,"engagements":3041146},
+      {"day":-9,"event":"#WardleyDubois","posts":397,"engagements":1482063},
+      {"day":-9,"event":"#RingV","posts":190,"engagements":804320},
+      {"day":-9,"event":"#Ring6","posts":533,"engagements":4480144},
+      {"day":-9,"event":"#ChisoraWilder","posts":334,"engagements":1228270},
+      {"day":-9,"event":"#TheRingHighStakes","posts":288,"engagements":2776529},
+      {"day":-9,"event":"#RingIV","posts":246,"engagements":884898},
+      {"day":-9,"event":"#UsykRico","posts":520,"engagements":4381629},
+
+      {"day":-8,"event":"#ChisoraWilder","posts":346,"engagements":1263248},
+      {"day":-8,"event":"#TheRingHighStakes","posts":334,"engagements":3134143},
+      {"day":-8,"event":"#EubankBenn2","posts":526,"engagements":3137282},
+      {"day":-8,"event":"#RingIV","posts":271,"engagements":942760},
+      {"day":-8,"event":"#RingV","posts":213,"engagements":839870},
+      {"day":-8,"event":"#Ring6","posts":578,"engagements":4693291},
+      {"day":-8,"event":"#UsykRico","posts":546,"engagements":4513556},
+      {"day":-8,"event":"#WardleyDubois","posts":418,"engagements":1529351},
+
+      {"day":-7,"event":"#TheRingHighStakes","posts":379,"engagements":3718506},
+      {"day":-7,"event":"#EubankBenn2","posts":572,"engagements":3232904},
+      {"day":-7,"event":"#ChisoraWilder","posts":356,"engagements":1274403},
+      {"day":-7,"event":"#RingIV","posts":291,"engagements":990810},
+      {"day":-7,"event":"#RingV","posts":229,"engagements":883572},
+      {"day":-7,"event":"#Ring6","posts":606,"engagements":4837956},
+      {"day":-7,"event":"#UsykRico","posts":563,"engagements":4832045},
+      {"day":-7,"event":"#WardleyDubois","posts":438,"engagements":1544817},
+
+      {"day":-6,"event":"#EubankBenn2","posts":621,"engagements":3623121},
+      {"day":-6,"event":"#ChisoraWilder","posts":390,"engagements":1398892},
+      {"day":-6,"event":"#RingIV","posts":309,"engagements":1044810},
+      {"day":-6,"event":"#RingV","posts":260,"engagements":1093860},
+      {"day":-6,"event":"#WardleyDubois","posts":453,"engagements":1560513},
+      {"day":-6,"event":"#Ring6","posts":650,"engagements":4967024},
+      {"day":-6,"event":"#UsykRico","posts":597,"engagements":5011694},
+      {"day":-6,"event":"#TheRingHighStakes","posts":401,"engagements":4068420},
+
+      {"day":-5,"event":"#TheRingHighStakes","posts":442,"engagements":4551114},
+      {"day":-5,"event":"#UsykRico","posts":670,"engagements":5574362},
+      {"day":-5,"event":"#WardleyDubois","posts":489,"engagements":1672261},
+      {"day":-5,"event":"#Ring6","posts":696,"engagements":5160802},
+      {"day":-5,"event":"#ChisoraWilder","posts":430,"engagements":1585206},
+      {"day":-5,"event":"#RingIV","posts":374,"engagements":1143630},
+      {"day":-5,"event":"#RingV","posts":327,"engagements":1463743},
+      {"day":-5,"event":"#EubankBenn2","posts":681,"engagements":3925367},
+
+      {"day":-4,"event":"#RingIV","posts":516,"engagements":1591446},
+      {"day":-4,"event":"#UsykRico","posts":714,"engagements":5721047},
+      {"day":-4,"event":"#TheRingHighStakes","posts":462,"engagements":4828798},
+      {"day":-4,"event":"#WardleyDubois","posts":563,"engagements":1833719},
+      {"day":-4,"event":"#Ring6","posts":733,"engagements":5413348},
+      {"day":-4,"event":"#RingV","posts":432,"engagements":1830520},
+      {"day":-4,"event":"#ChisoraWilder","posts":469,"engagements":1776022},
+      {"day":-4,"event":"#EubankBenn2","posts":789,"engagements":4089047},
+
+      {"day":-3,"event":"#EubankBenn2","posts":948,"engagements":4406111},
+      {"day":-3,"event":"#ChisoraWilder","posts":579,"engagements":2380701},
+      {"day":-3,"event":"#RingV","posts":522,"engagements":2130004},
+      {"day":-3,"event":"#WardleyDubois","posts":639,"engagements":2019941},
+      {"day":-3,"event":"#Ring6","posts":820,"engagements":5789213},
+      {"day":-3,"event":"#TheRingHighStakes","posts":508,"engagements":5208249},
+      {"day":-3,"event":"#RingIV","posts":669,"engagements":1916679},
+      {"day":-3,"event":"#UsykRico","posts":null,"engagements":null},
+
+      {"day":-2,"event":"#ChisoraWilder","posts":722,"engagements":2921063},
+      {"day":-2,"event":"#EubankBenn2","posts":1058,"engagements":4943236},
+      {"day":-2,"event":"#RingV","posts":581,"engagements":2490911},
+      {"day":-2,"event":"#WardleyDubois","posts":737,"engagements":2420952},
+      {"day":-2,"event":"#Ring6","posts":952,"engagements":6561320},
+      {"day":-2,"event":"#UsykRico","posts":null,"engagements":null},
+      {"day":-2,"event":"#TheRingHighStakes","posts":614,"engagements":5638741},
+      {"day":-2,"event":"#RingIV","posts":832,"engagements":2328104},
+
+      {"day":-1,"event":"#EubankBenn2","posts":1178,"engagements":5640839},
+      {"day":-1,"event":"#ChisoraWilder","posts":866,"engagements":3350919},
+      {"day":-1,"event":"#RingV","posts":698,"engagements":2935684},
+      {"day":-1,"event":"#WardleyDubois","posts":855,"engagements":2639322},
+      {"day":-1,"event":"#TheRingHighStakes","posts":692,"engagements":5967348},
+      {"day":-1,"event":"#RingIV","posts":968,"engagements":2912320},
+      {"day":-1,"event":"#Ring6","posts":1072,"engagements":7795561},
+      {"day":-1,"event":"#UsykRico","posts":null,"engagements":null}
+    ];
+
+    // -----------------------------
+    // Helpers
+    // -----------------------------
+    const fmt = new Intl.NumberFormat('en-GB');
+    const compact = new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 });
+
+    function uniqueEvents() {
+      return [...new Set(cumulativeOrganic.map(d => d.event))];
+    }
+
+    function allDays() {
+      return [...new Set(cumulativeOrganic.map(d => d.day))].sort((a,b)=>a-b);
+    }
+
+    function latestValid(event) {
+      return cumulativeOrganic
+        .filter(d => d.event === event && d.posts != null && d.engagements != null)
+        .sort((a,b)=>b.day-a.day)[0] || null;
+    }
+
+    function earliestValid(event) {
+      return cumulativeOrganic
+        .filter(d => d.event === event && d.posts != null && d.engagements != null)
+        .sort((a,b)=>a.day-b.day)[0] || null;
+    }
+
+    function seriesFor(event, metric) {
+      const days = allDays();
+      const map = new Map(
+        cumulativeOrganic.filter(d => d.event === event).map(d => [d.day, d[metric]])
+      );
+      return days.map(day => map.has(day) ? map.get(day) : null);
+    }
+
+    function efficiencySeries(event) {
+      const days = allDays();
+      const map = new Map(
+        cumulativeOrganic.filter(d => d.event === event).map(d => [d.day, d])
+      );
+      return days.map(day => {
+        const row = map.get(day);
+        if (!row || row.posts == null || row.engagements == null || row.posts === 0) return null;
+        return row.engagements / row.posts;
+      });
+    }
+
+    function maxValid(arr) {
+      return Math.max(...arr.filter(v => v != null));
+    }
+
+    function sumValid(arr) {
+      return arr.reduce((a,b)=>a + (b ?? 0), 0);
+    }
+
+    function growthBetween(event, startDay, endDay, metric) {
+      const rows = cumulativeOrganic.filter(d => d.event === event);
+      const start = rows.find(r => r.day === startDay);
+      const end = rows.find(r => r.day === endDay);
+      if (!start || !end || start[metric] == null || end[metric] == null) return null;
+      return end[metric] - start[metric];
+    }
+
+    function pct(n, d) {
+      if (d === 0 || d == null || n == null) return null;
+      return (n / d) * 100;
+    }
+
+    // -----------------------------
+    // Narrative calculations
+    // -----------------------------
+    const usykLatest = latestValid("#UsykRico");
+    const wardleyLatest = latestValid("#WardleyDubois");
+    const ring6Latest = latestValid("#Ring6");
+    const highStakesLatest = latestValid("#TheRingHighStakes");
+    const eubankLatest = latestValid("#EubankBenn2");
+
+    const usykListening = socialListening.series["#UsykRico"];
+    const wardleyListening = socialListening.series["#WardleyDubois"];
+    const usykListenPeak = maxValid(usykListening);
+    const wardleyListenPeak = maxValid(wardleyListening);
+    const usykListenPeakDay = socialListening.days[usykListening.indexOf(usykListenPeak)];
+    const wardleyListenPeakDay = socialListening.days[wardleyListening.indexOf(wardleyListenPeak)];
+
+    const usykWeekGain = growthBetween("#UsykRico", -12, -4, "engagements");
+    const wardleyWeekGain = growthBetween("#WardleyDubois", -12, -4, "engagements");
+
+    // -----------------------------
+    // Tabs
+    // -----------------------------
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // -----------------------------
+    // Overview content
+    // -----------------------------
+    function renderOverview() {
+      const story = `
+        <strong>#UsykRico</strong> enters this dataset with a materially larger organic base than <strong>#WardleyDubois</strong>,
+        reaching <strong>${compact.format(usykLatest.engagements)}</strong> engagements by its latest valid point at day <strong>${usykLatest.day}</strong>.
+        The campaign shows a meaningful late acceleration, adding roughly <strong>${compact.format(usykWeekGain)}</strong> engagements from day -12 to -4.
+        In listening, the biggest visible Usyk Rico conversation spike lands on day <strong>${usykListenPeakDay}</strong> at <strong>${fmt.format(usykListenPeak)}</strong> mentions,
+        indicating a burst-led narrative moment. The key caveat is that both cumulative organic and listening data for Usyk Rico are missing in the final three days,
+        so the true pre-event close is likely understated in this view.
+      `;
+      document.getElementById('overviewStory').innerHTML = story;
+
+      const kpis = [
+        {
+          label: "Usyk Rico Latest Organic Engagements",
+          value: compact.format(usykLatest.engagements),
+          sub: `Latest valid day: ${usykLatest.day}`
+        },
+        {
+          label: "Usyk Rico Latest Organic Posts",
+          value: fmt.format(usykLatest.posts),
+          sub: `Cumulative posts through day ${usykLatest.day}`
+        },
+        {
+          label: "Usyk Rico Peak Listening Day",
+          value: fmt.format(usykListenPeak),
+          sub: `Peak mentions on day ${usykListenPeakDay}`
+        },
+        {
+          label: "Wardley Dubois Latest Engagements",
+          value: compact.format(wardleyLatest.engagements),
+          sub: `Current through day ${wardleyLatest.day}`
+        }
+      ];
+
+      document.getElementById('overviewKpis').innerHTML = kpis.map(k => `
+        <div class="card">
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-value">${k.value}</div>
+          <div class="kpi-sub">${k.sub}</div>
+        </div>
+      `).join('');
+
+      const notes = [
+        `Usyk Rico is already above <strong>${compact.format(usykLatest.engagements)}</strong> by day -4, indicating strong organic scale before the final conversion window.`,
+        `Wardley Dubois peaks in listening on <strong>day ${wardleyListenPeakDay}</strong>, suggesting a cleaner event-eve conversation ramp.`,
+        `Ring6 and TheRingHighStakes are major comparators in cumulative engagement scale and should be treated as relevant benchmarks for editorial ambition.`,
+        `Search / News should be layered in next to connect social heat to discoverability and PPV intent.`
+      ];
+
+      document.getElementById('execNotes').innerHTML = notes.map(n => `
+        <div class="list-item"><span class="small">${n}</span></div>
+      `).join('');
+    }
+
+    // -----------------------------
+    // Table
+    // -----------------------------
+    function renderTable(filter = '') {
+      const rows = uniqueEvents()
+        .map(event => {
+          const latest = latestValid(event);
+          if (!latest) return null;
+          const epp = latest.engagements / latest.posts;
+          return {
+            event,
+            day: latest.day,
+            posts: latest.posts,
+            engagements: latest.engagements,
+            epp
+          };
+        })
+        .filter(Boolean)
+        .filter(r => r.event.toLowerCase().includes(filter.toLowerCase()))
+        .sort((a,b) => b.engagements - a.engagements);
+
+      document.querySelector('#eventTable tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.event}</td>
+          <td>${r.day}</td>
+          <td>${fmt.format(r.posts)}</td>
+          <td>${fmt.format(r.engagements)}</td>
+          <td>${fmt.format(Math.round(r.epp))}</td>
+          <td>
+            ${
+              r.event === '#UsykRico'
+                ? '<span class="pill gold">High scale, incomplete close</span>'
+                : r.event === '#WardleyDubois'
+                ? '<span class="pill purple">Steady late ramp</span>'
+                : '<span class="pill blue">Comparator</span>'
+            }
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('tableSearch').addEventListener('input', e => renderTable(e.target.value));
+
+    // -----------------------------
+    // Listening summary
+    // -----------------------------
+    function renderListeningSummary() {
+      const html = `
+        <table>
+          <thead>
+            <tr>
+              <th>Hashtag</th>
+              <th>Total Visible Volume</th>
+              <th>Peak Day</th>
+              <th>Peak Mentions</th>
+              <th>Interpretation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#UsykRico</td>
+              <td>${fmt.format(sumValid(usykListening))}</td>
+              <td>${usykListenPeakDay}</td>
+              <td>${fmt.format(usykListenPeak)}</td>
+              <td>Burst-led conversation with missing final 3 days</td>
+            </tr>
+            <tr>
+              <td>#WardleyDubois</td>
+              <td>${fmt.format(sumValid(wardleyListening))}</td>
+              <td>${wardleyListenPeakDay}</td>
+              <td>${fmt.format(wardleyListenPeak)}</td>
+              <td>More linear build, strongest at event eve</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="annotation" style="margin-top:14px;">
+          <strong>Interpretation:</strong> Usyk Rico’s visible listening curve is more volatile and spike-driven, which often maps to major content drops,
+          press moments, or talent-led amplification. Wardley Dubois looks more conventionally fight-week shaped.
+        </div>
+
+        <div class="annotation purple">
+          <strong>Planning implication:</strong> For future campaigns, use listening spikes as a trigger for immediate editorial refreshes,
+          homepage prioritisation, and search metadata updates.
+        </div>
+      `;
+      document.getElementById('listeningSummary').innerHTML = html;
+    }
+
+    // -----------------------------
+    // Charts
+    // -----------------------------
+    Chart.defaults.color = "#d7e3f1";
+    Chart.defaults.borderColor = "rgba(255,255,255,.08)";
+    Chart.defaults.font.family = "Inter, Arial, sans-serif";
+
+    function lineChart(id, labels, datasets, yTitle='') {
+      new Chart(document.getElementById(id), {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true } },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const v = ctx.raw;
+                  if (v == null) return `${ctx.dataset.label}: N/A`;
+                  return `${ctx.dataset.label}: ${fmt.format(Math.round(v))}`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: { title: { display: true, text: 'Days Before Event' } },
+            y: { title: { display: !!yTitle, text: yTitle } }
+          }
+        }
+      });
+    }
+
+    function barChart(id, labels, data) {
+      new Chart(document.getElementById(id), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Latest Valid Engagements',
+            data,
+            backgroundColor: [
+              '#f9d423','#7c5cff','#00c2ff','#19c37d','#ff9f43','#ff5d73','#8ecae6','#adb5bd'
+            ],
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${fmt.format(ctx.raw)} engagements`
+              }
+            }
+          },
+          scales: {
+            x: { ticks: { color: '#cfd8e3' } },
+            y: {
+              ticks: {
+                callback: value => compact.format(value)
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCharts() {
+      const daysListening = socialListening.days.map(String);
+      const daysAll = allDays().map(String);
+
+      lineChart('listeningChart', daysListening, [
+        {
+          label: '#UsykRico',
+          data: socialListening.series['#UsykRico'],
+          borderColor: '#f9d423',
+          backgroundColor: 'rgba(249,212,35,.15)',
+          tension: .28,
+          spanGaps: false,
+          pointRadius: 2
+        },
+        {
+          label: '#WardleyDubois',
+          data: socialListening.series['#WardleyDubois'],
+          borderColor: '#7c5cff',
+          backgroundColor: 'rgba(124,92,255,.15)',
+          tension: .28,
+          pointRadius: 2
+        }
+      ], 'Mentions');
+
+      const compareEvents = ['#UsykRico','#WardleyDubois','#Ring6','#TheRingHighStakes','#EubankBenn2'];
+
+      lineChart('postsChart', daysAll, compareEvents.map((event, i) => ({
+        label: event,
+        data: seriesFor(event, 'posts'),
+        borderColor: ['#f9d423','#7c5cff','#00c2ff','#19c37d','#ff5d73'][i],
+        backgroundColor: 'transparent',
+        tension: .22,
+        spanGaps: false,
+        pointRadius: 0
+      })), 'Posts');
+
+      lineChart('engagementsChart', daysAll, compareEvents.map((event, i) => ({
+        label: event,
+        data: seriesFor(event, 'engagements'),
+        borderColor: ['#f9d423','#7c5cff','#00c2ff','#19c37d','#ff5d73'][i],
+        backgroundColor: 'transparent',
+        tension: .22,
+        spanGaps: false,
+        pointRadius: 0
+      })), 'Engagements');
+
+      lineChart('focusPostsChart', daysAll, [
+        {
+          label: '#UsykRico',
+          data: seriesFor('#UsykRico', 'posts'),
+          borderColor: '#f9d423',
+          tension: .22,
+          spanGaps: false,
+          pointRadius: 0
+        },
+        {
+          label: '#WardleyDubois',
+          data: seriesFor('#WardleyDubois', 'posts'),
+          borderColor: '#7c5cff',
+          tension: .22,
+          pointRadius: 0
+        }
+      ], 'Posts');
+
+      lineChart('focusEngChart', daysAll, [
+        {
+          label: '#UsykRico',
+          data: seriesFor('#UsykRico', 'engagements'),
+          borderColor: '#f9d423',
+          tension: .22,
+          spanGaps: false,
+          pointRadius: 0
+        },
+        {
+          label: '#WardleyDubois',
+          data: seriesFor('#WardleyDubois', 'engagements'),
+          borderColor: '#7c5cff',
+          tension: .22,
+          pointRadius: 0
+        }
+      ], 'Engagements');
+
+      lineChart('efficiencyChart', daysAll, [
+        {
+          label: '#UsykRico',
+          data: efficiencySeries('#UsykRico'),
+          borderColor: '#f9d423',
+          tension: .22,
+          spanGaps: false,
+          pointRadius: 0
+        },
+        {
+          label: '#WardleyDubois',
+          data: efficiencySeries('#WardleyDubois'),
+          borderColor: '#7c5cff',
+          tension: .22,
+          pointRadius: 0
+        }
+      ], 'Engagements / Post');
+
+      const latestRows = uniqueEvents()
+        .map(event => ({ event, latest: latestValid(event) }))
+        .filter(x => x.latest)
+        .sort((a,b) => b.latest.engagements - a.latest.engagements);
+
+      barChart(
+        'overviewBar',
+        latestRows.map(r => r.event),
+        latestRows.map(r => r.latest.engagements)
+      );
+    }
+
+    // -----------------------------
+    // Init
+    // -----------------------------
+    renderOverview();
+    renderTable();
+    renderListeningSummary();
+    renderCharts();
+  </script>
+</body>
+</html>
